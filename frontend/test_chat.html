@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Test WebSocket VinculaUAM</title>
+</head>
+
+<body>
+    <h2>Chat de Prueba (Logueado como ID: 1)</h2>
+    <input type="text" id="mensaje" autocomplete="off" placeholder="Escribe un mensaje..." />
+    <button onclick="enviarMensaje()">Enviar a Don Miguel</button>
+    <ul id="mensajes"></ul>
+
+    <script>
+        // Nos conectamos como el usuario 1 (Karen)
+        var ws = new WebSocket("ws://127.0.0.1:8000/ws/1");
+
+        ws.onmessage = function (event) {
+            var data = JSON.parse(event.data);
+            var mensajes = document.getElementById('mensajes');
+            var li = document.createElement('li');
+            li.appendChild(document.createTextNode("Proyecto " + data.proyecto_id + " | Emisor " + data.emisor_id + ": " + data.contenido));
+            mensajes.appendChild(li);
+        };
+
+        function enviarMensaje() {
+            var input = document.getElementById("mensaje");
+            // Armamos el JSON exacto que pide el contrato
+            var payload = {
+                "receptor_id": 2, // ID de Don Miguel
+                "proyecto_id": 1, // Proyecto ficticio 1
+                "contenido": input.value
+            };
+            ws.send(JSON.stringify(payload));
+            input.value = '';
+        }
+    </script>
+</body>
+
+</html>
