@@ -271,13 +271,17 @@ class ActualizarEstadoProyecto(BaseModel):
 async def solicitar_proyecto(datos: SolicitarProyecto, db: AsyncSession = Depends(get_db)):
     descripcion_completa = f"{datos.descripcion}\nRecursos: {datos.recursos}\nContacto: {datos.contacto}"
     
+    # Toma la comunidad del perfil del líder que propone
+    lider = await db.get(models.Usuario, datos.lider_id)
+    
     nuevo_proyecto = models.Proyecto(
         titulo=datos.titulo,
         descripcion=descripcion_completa,
         lider_id=datos.lider_id,
+        comunidad=lider.comunidad if lider else None,
         cupos_totales=datos.cupos_totales,
         duracion_meses=datos.duracion_meses,
-        estado="enviada" 
+        estado="enviada"
     )
     db.add(nuevo_proyecto)
     await db.commit()
@@ -305,7 +309,12 @@ async def obtener_solicitudes_pendientes(db: AsyncSession = Depends(get_db)):
         lista.append({
             "id": proyecto.id,
             "titulo": proyecto.titulo,
+            "descripcion": proyecto.descripcion,
             "estado": proyecto.estado,
+            "comunidad": proyecto.comunidad or lider.comunidad,
+            "cupos_totales": proyecto.cupos_totales,
+            "duracion_meses": proyecto.duracion_meses,
+            "fecha_cierre": proyecto.fecha_cierre,
             "lider": {
                 "id": lider.id,
                 "nombre": lider.nombre
